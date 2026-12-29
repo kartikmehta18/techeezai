@@ -130,7 +130,7 @@ export function ControlPanel() {
           <h3 className={step}>You decide</h3>
           <p
             key={current}
-            className="reveal-block flex min-h-[2.3em] items-center text-[clamp(1.75rem,1.2rem+1.8vw,2.5rem)] leading-[1.15] tracking-[-0.05em] text-balance"
+            className="reveal-block flex min-h-[2.3em] max-w-[12em] items-center text-[clamp(1.75rem,1.2rem+1.8vw,2.5rem)] leading-[1.15] tracking-[-0.05em] text-balance"
           >
             {example.question}
           </p>
