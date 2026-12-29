@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 const CELL = 8;
 const DOT = 3;
-const FRAME_MS = 1000 / 30;
+const FRAME_MS = 1000 / 24;
 const LEVELS = 24;
 const PULSE_SECONDS = 8;
 const POINTER_RADIUS = 130;
@@ -63,6 +63,8 @@ export function DotField() {
 
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointer = { x: 0, y: 0, target: 0, strength: 0 };
+    // Dots grouped by brightness, so each shade is set once per frame.
+    const buckets: Dot[][] = SHADES.map(() => []);
     let dots: Dot[] = [];
     let width = 0;
     let height = 0;
@@ -73,6 +75,8 @@ export function DotField() {
       ctx.clearRect(0, 0, width, height);
       const reach = Math.hypot(width, height) / 2 + 200;
       const pulse = ((seconds % PULSE_SECONDS) / PULSE_SECONDS) * reach;
+
+      for (const bucket of buckets) bucket.length = 0;
 
       for (const dot of dots) {
         // Slow drifting clouds decide where the bright dots gather.
@@ -100,10 +104,13 @@ export function DotField() {
         }
 
         const level = Math.min(LEVELS, Math.round(light * LEVELS));
-        if (level === 0) continue;
-        ctx.fillStyle = SHADES[level];
-        ctx.fillRect(dot.x - DOT / 2, dot.y - DOT / 2, DOT, DOT);
+        if (level > 0) buckets[level].push(dot);
       }
+
+      buckets.forEach((bucket, level) => {
+        ctx.fillStyle = SHADES[level];
+        for (const dot of bucket) ctx.fillRect(dot.x - DOT / 2, dot.y - DOT / 2, DOT, DOT);
+      });
     };
 
     const tick = (now: number) => {
