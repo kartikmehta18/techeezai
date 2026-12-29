@@ -4,7 +4,10 @@
   --color-page: #000000;
   --color-line: #1f1f1f;
   --color-mark: #5c5c5c;
+  --color-panel: #0a0a0a;
+  --color-control: #171717;
   --color-ink: #fafafa;
+  --color-ink-dim: #d9d9d9;
   --color-muted: #999999;
 }
 
@@ -14,6 +17,27 @@
 
 :root {
   color-scheme: dark;
+  /* The bar plus its bottom line. */
+  --header-height: 65px;
+  /* Keeps anchor targets clear of the sticky header. */
+  scroll-padding-top: calc(var(--header-height) - 1px);
+}
+
+@media (width >= 48rem) {
+  :root {
+    --header-height: 73px;
+  }
+}
+
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-ink);
+    outline-offset: 3px;
+  }
+
+  button {
+    cursor: pointer;
+  }
 }
 
 body {
@@ -35,9 +59,157 @@ body {
   );
 }
 
+/* Three dots light up under a menu item, left to right. */
+.nav-link {
+  position: relative;
+  display: flex;
+  height: 44px;
+  align-items: center;
+  padding-inline: 14px;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  white-space: nowrap;
+  color: var(--color-muted);
+  transition: color 0.15s;
+}
+
+.nav-link::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  left: calc(50% - 5.5px);
+  width: 11px;
+  height: 3px;
+  background: repeating-linear-gradient(90deg, currentColor 0 3px, transparent 3px 4px);
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.2s steps(3);
+}
+
+.nav-link:hover,
+.nav-link:focus-visible {
+  color: var(--color-ink);
+}
+
+.nav-link:hover::after,
+.nav-link:focus-visible::after {
+  clip-path: inset(0);
+}
+
+/* Button labels roll up letter by letter, like a departure board. */
+.roll {
+  display: inline-flex;
+  overflow: clip;
+  /* A whole number of pixels, so a label looks the same before and after it rolls. */
+  line-height: 24px;
+  white-space: pre;
+  vertical-align: top;
+}
+
+.roll > span {
+  position: relative;
+}
+
+.roll > span::after {
+  content: attr(data-letter);
+  position: absolute;
+  top: 100%;
+  left: 0;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .roll > span {
+    transition: transform 0.225s ease-out var(--roll-delay);
+  }
+
+  :is(a, button):is(:hover, :focus-visible) .roll > span {
+    transform: translateY(-100%);
+  }
+}
+
+/* Words share one spot in the headline; letters leave upwards and arrive from below. */
+.rotator {
+  display: grid;
+  justify-items: center;
+  white-space: pre;
+  /* Moving letters pass over the link above, so they must not catch its clicks. */
+  pointer-events: none;
+}
+
+.rotator > span {
+  grid-area: 1 / 1;
+}
+
+.rotator > span > span {
+  display: inline-block;
+  transition:
+    transform 0.45s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s,
+    filter 0.3s;
+  /* The new word waits until the old one has mostly gone. */
+  transition-delay: calc(0.22s + var(--letter) * 0.02s);
+}
+
+.rotator > [data-state="out"] > span {
+  transition-delay: calc(var(--letter) * 0.02s);
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(-40%);
+}
+
+.rotator > [data-state="next"] > span {
+  opacity: 0;
+  filter: blur(8px);
+  transform: translateY(40%);
+  transition: none;
+}
+
+/* Text that slides past a small window with soft edges. */
+.ticker {
+  width: min(11rem, 100vw - 13.5rem);
+  overflow: clip;
+  white-space: nowrap;
+  mask-image: linear-gradient(90deg, transparent, #000 12px calc(100% - 12px), transparent);
+}
+
+.ticker-track {
+  display: flex;
+  width: max-content;
+  animation: ticker 11s linear infinite;
+}
+
+.ticker-track > span {
+  padding-inline: 12px 28px;
+}
+
+a:is(:hover, :focus-visible) .ticker-track {
+  animation-play-state: paused;
+}
+
+@keyframes ticker {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+/* The line of light that reads the invoice picture. */
+.scan-line {
+  animation: scan 3.2s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+
+@keyframes scan {
+  to {
+    transform: translateY(99px);
+  }
+}
+
 /* Words arrive soft and slightly low, then settle into focus. */
 .reveal {
   display: inline-block;
+}
+
+.reveal,
+.reveal-block {
   animation: reveal 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
   animation-delay: var(--delay, 0s);
 }
@@ -51,7 +223,35 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal {
+  .reveal,
+  .reveal-block {
     animation: none;
+  }
+
+  .scan-line,
+  .ticker-track > [aria-hidden] {
+    display: none;
+  }
+
+  /* Without movement, show the whole sentence instead of a window onto it. */
+  .ticker {
+    width: auto;
+    white-space: normal;
+    mask-image: none;
+  }
+
+  .ticker-track {
+    width: auto;
+    animation: none;
+  }
+
+  .ticker-track > span {
+    padding: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root {
+    scroll-behavior: smooth;
   }
 }

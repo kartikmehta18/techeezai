@@ -8,6 +8,7 @@ const FRAME_MS = 1000 / 24;
 const LEVELS = 24;
 const PULSE_SECONDS = 8;
 const POINTER_RADIUS = 130;
+const SETTLE_SECONDS = 0.18;
 
 const SHADES = Array.from(
   { length: LEVELS + 1 },
@@ -27,18 +28,18 @@ function smoothstep(from: number, to: number, value: number) {
   return t * t * (3 - 2 * t);
 }
 
-function buildDots(width: number, height: number): Dot[] {
+type Clearing = { x: number; y: number; width: number; height: number };
+
+function buildDots(width: number, height: number, text: Clearing): Dot[] {
   const dots: Dot[] = [];
-  const cx = width / 2;
-  const cy = height / 2;
-  // Keep an ellipse around the headline dark so the text stays easy to read.
-  const rx = Math.min(width * 0.52, 520);
-  const ry = Math.min(height * 0.36, 230);
+  // Keep an ellipse around the text dark, so it stays easy to read at any screen size.
+  const rx = Math.min(width * 0.52, text.width * 0.55);
+  const ry = text.height * 0.54;
 
   for (let y = CELL / 2; y < height; y += CELL) {
     for (let x = CELL / 2; x < width; x += CELL) {
-      const ellipse = Math.hypot((x - cx) / rx, (y - cy) / ry);
-      const mask = smoothstep(0.8, 1.5, ellipse) * (1 - smoothstep(height * 0.8, height, y));
+      const ellipse = Math.hypot((x - text.x) / rx, (y - text.y) / ry);
+      const mask = smoothstep(0.9, 1.5, ellipse) * (1 - smoothstep(height * 0.84, height, y));
       if (mask < 0.02) continue;
       dots.push({
         x,
@@ -46,15 +47,18 @@ function buildDots(width: number, height: number): Dot[] {
         mask,
         seed: hash(x, y),
         rate: 0.4 + hash(y, x) * 1.2,
-        dist: Math.hypot(x - cx, y - cy),
+        dist: Math.hypot(x - text.x, y - text.y),
       });
     }
   }
   return dots;
 }
 
-export function DotField() {
+/** Fills its nearest positioned parent and stays dark around the sibling marked `data-dots-clear`. */
+export function DotField({ paused = false }: { paused?: boolean }) {
   const ref = useRef<HTMLCanvasElement>(null);
+  const pausedRef = useRef(paused);
+  const refresh = useRef<(() => void) | null>(null);
 
   useEffect(() => {
     const canvas = ref.current;
@@ -70,10 +74,16 @@ export function DotField() {
     let height = 0;
     let frame = 0;
     let last = 0;
+    let seconds = 0;
+    let visible = true;
+    let resting = false;
+    // 1 while moving, 0 once paused; it eases between the two.
+    let speed = pausedRef.current ? 0 : 1;
 
-    const draw = (seconds: number) => {
+    const draw = () => {
       ctx.clearRect(0, 0, width, height);
       const reach = Math.hypot(width, height) / 2 + 200;
+      const energy = 0.4 + 0.6 * speed;
       const pulse = ((seconds % PULSE_SECONDS) / PULSE_SECONDS) * reach;
 
       for (const bucket of buckets) bucket.length = 0;
@@ -94,7 +104,7 @@ export function DotField() {
           const ring = (dot.dist - pulse) / 46;
           light += Math.exp(-ring * ring) * 0.28 * (0.3 + dot.seed);
         }
-        light *= dot.mask;
+        light *= dot.mask * energy;
 
         if (pointer.strength > 0.01) {
           const d = Math.hypot(dot.x - pointer.x, dot.y - pointer.y) / POINTER_RADIUS;
@@ -116,20 +126,38 @@ export function DotField() {
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       if (now - last < FRAME_MS - 2) return;
+      const step = Math.min((now - last) / 1000, 0.1);
       last = now;
-      pointer.strength += (pointer.target - pointer.strength) * 0.12;
-      draw(now / 1000);
+      if (!visible) return;
+
+      const target = pausedRef.current ? 0 : 1;
+      speed += (target - speed) * (1 - Math.exp(-step / SETTLE_SECONDS));
+      if (Math.abs(target - speed) < 0.005) speed = target;
+      const glow = pausedRef.current ? 0 : pointer.target;
+      pointer.strength += (glow - pointer.strength) * 0.12;
+      if (speed === 0 && pointer.strength < 0.01) {
+        // Fully paused: draw the last frame once, then rest.
+        if (!resting) draw();
+        resting = true;
+        return;
+      }
+      resting = false;
+      seconds += step * speed;
+      draw();
     };
 
     const start = () => {
       cancelAnimationFrame(frame);
       if (reduced.matches) {
         pointer.strength = 0;
-        draw(0);
+        speed = pausedRef.current ? 0 : 1;
+        draw();
       } else {
         frame = requestAnimationFrame(tick);
       }
     };
+
+    const text = canvas.parentElement?.querySelector("[data-dots-clear]") ?? canvas;
 
     const resize = () => {
       const ratio = Math.min(window.devicePixelRatio || 1, 2);
@@ -138,9 +166,16 @@ export function DotField() {
       canvas.width = Math.round(width * ratio);
       canvas.height = Math.round(height * ratio);
       ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-      dots = buildDots(width, height);
+      const origin = canvas.getBoundingClientRect();
+      const box = text.getBoundingClientRect();
+      dots = buildDots(width, height, {
+        x: box.left - origin.left + box.width / 2,
+        y: box.top - origin.top + box.height / 2,
+        width: box.width,
+        height: box.height,
+      });
       // Redraw at once: changing the canvas size clears it.
-      draw(reduced.matches ? 0 : performance.now() / 1000);
+      draw();
     };
 
     const onMove = (event: PointerEvent) => {
@@ -155,6 +190,12 @@ export function DotField() {
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
+    observer.observe(text);
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+    });
+    visibility.observe(canvas);
+    refresh.current = start;
     resize();
     start();
 
@@ -164,12 +205,19 @@ export function DotField() {
 
     return () => {
       cancelAnimationFrame(frame);
+      refresh.current = null;
       observer.disconnect();
+      visibility.disconnect();
       window.removeEventListener("pointermove", onMove);
       document.documentElement.removeEventListener("pointerleave", onLeave);
       reduced.removeEventListener("change", start);
     };
   }, []);
+
+  useEffect(() => {
+    pausedRef.current = paused;
+    refresh.current?.();
+  }, [paused]);
 
   return <canvas ref={ref} aria-hidden className="absolute inset-0 size-full" />;
 }

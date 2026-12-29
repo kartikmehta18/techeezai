@@ -8,8 +8,9 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "TechEezAI | Coming soon",
-  description: "TechEezAI is building a new website. It will be here soon.",
+  title: "Techeez | Custom AI apps that run your business process",
+  description:
+    "Techeez builds, hosts and monitors custom AI apps that run your business process. You set the rules and approve the risky steps.",
 };
 
 export const viewport: Viewport = {
@@ -18,7 +19,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${inter.variable} antialiased`}>
+    <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} antialiased`}>
       <body className="font-sans">{children}</body>
     </html>
   );
