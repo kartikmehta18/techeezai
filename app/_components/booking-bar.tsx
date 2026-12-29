@@ -24,7 +24,7 @@ const DIM = 0.12;
 type Square = { x: number; fade: number; light: number; next: number };
 
 function pickLight() {
-  return Math.random() < 0.33 ? 0.35 + Math.random() * 0.65 : DIM;
+  return Math.random() < 0.3 ? 0.35 + Math.random() * 0.65 : DIM;
 }
 
 /** Squares run outwards from both sides of the text and fade to nothing at the ends. */
@@ -148,17 +148,15 @@ export function BookingBar() {
   }, [paused]);
 
   return (
-    <div className="h-(--bar-height) border-b border-line bg-page px-4 sm:px-5">
+    <div className="h-(--bar-height) border-b border-control bg-page px-4 sm:px-5">
       <div className="relative mx-auto flex h-full max-w-[1200px] items-center justify-center">
         <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
         <ActionLink
           href={BOOKING_URL}
-          className="group/notice relative flex h-full items-center text-xs font-medium tracking-[-0.025em] whitespace-nowrap focus-visible:-outline-offset-2"
+          className="relative flex h-full items-center px-2 text-xs font-medium tracking-[-0.025em] whitespace-nowrap text-white focus-visible:-outline-offset-2"
         >
           <span ref={textRef}>
-            <span className="underline decoration-mark underline-offset-3 transition-colors group-hover/notice:decoration-ink">
-              {BOOKING_NOTICE.link}
-            </span>{" "}
+            <span className="underline decoration-mark underline-offset-3">{BOOKING_NOTICE.link}</span>{" "}
             {BOOKING_NOTICE.rest}
           </span>
         </ActionLink>
