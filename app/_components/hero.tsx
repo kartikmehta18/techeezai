@@ -1,6 +1,7 @@
 "use client";
 
-import { type CSSProperties, useState } from "react";
+import type { CSSProperties } from "react";
+import { toggleMotion, useMotionPaused } from "../_lib/motion";
 import { BOOKING_URL } from "../_lib/site";
 import { ActionLink } from "./action-link";
 import { Announcement } from "./announcement";
@@ -19,7 +20,7 @@ function delay(seconds: number) {
 
 /** Fills the first screen: its height is the window minus the header. */
 export function Hero() {
-  const [paused, setPaused] = useState(false);
+  const paused = useMotionPaused();
 
   return (
     <section className="relative flex min-h-[calc(100svh-var(--header-height))] flex-col items-center justify-center px-4 py-10 text-center">
@@ -80,7 +81,7 @@ export function Hero() {
 
       <button
         type="button"
-        onClick={() => setPaused(!paused)}
+        onClick={toggleMotion}
         aria-label={paused ? "Play background motion" : "Pause background motion"}
         className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-line bg-control text-ink transition-colors hover:bg-line motion-reduce:hidden"
       >

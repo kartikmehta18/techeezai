@@ -17,15 +17,36 @@
 
 :root {
   color-scheme: dark;
-  /* The bar plus its bottom line. */
-  --header-height: 65px;
-  /* Keeps anchor targets clear of the sticky header. */
-  scroll-padding-top: calc(var(--header-height) - 1px);
+  /* Both heights include the line below. */
+  --bar-height: 26px;
+  --nav-height: 65px;
+  --header-height: calc(var(--bar-height) + var(--nav-height));
+  /* Keeps anchor targets clear of the menu; the booking bar has left by then. */
+  scroll-padding-top: calc(var(--nav-height) - 1px);
 }
 
 @media (width >= 48rem) {
   :root {
-    --header-height: 73px;
+    --nav-height: 73px;
+  }
+}
+
+/* The booking bar slides away above the menu, and comes back for keyboard users. */
+.site-header {
+  --bar-shown: var(--bar-height);
+  transform: translateY(calc(var(--bar-shown) - var(--bar-height)));
+}
+
+.site-header[data-bar="hidden"]:not(:has(:focus-visible)) {
+  --bar-shown: 0px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .site-header,
+  .site-header [popover] {
+    transition:
+      transform 0.38s cubic-bezier(0.4, 0, 0.2, 1),
+      top 0.38s cubic-bezier(0.4, 0, 0.2, 1);
   }
 }
 

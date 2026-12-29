@@ -37,7 +37,7 @@ export function MobileMenu() {
         onClick={(event) => {
           if ((event.target as Element).closest("a")) event.currentTarget.hidePopover();
         }}
-        className="inset-x-4 top-16 bottom-auto max-h-[calc(100dvh-5rem)] w-auto overscroll-contain border border-line bg-panel text-ink sm:inset-x-5"
+        className="inset-x-4 top-[calc(4rem+var(--bar-shown))] bottom-auto max-h-[calc(100dvh-5rem-var(--bar-shown))] w-auto overscroll-contain border border-line bg-panel text-ink sm:inset-x-5"
       >
         <ul>
           {NAV_ITEMS.map((item) => (

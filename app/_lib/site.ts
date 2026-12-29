@@ -9,6 +9,9 @@ export const NAV_ITEMS: NavItem[] = [
   { label: "How it works" },
 ];
 
+// The slim bar at the very top. Update it when the month passes.
+export const BOOKING_NOTICE = { link: "Now booking", rest: "builds for January 2027" };
+
 // Our own live product, linked from the pill above the headline.
 export const VISUALEEZ_URL = "https://visualeez.com";
 
