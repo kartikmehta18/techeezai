@@ -1,12 +1,13 @@
 "use client";
 
 import type { CSSProperties } from "react";
-import { toggleMotion, useMotionPaused } from "../_lib/motion";
+import { useMotionPaused } from "../_lib/motion";
 import { BOOKING_URL } from "../_lib/site";
 import { ActionLink } from "./action-link";
 import { Announcement } from "./announcement";
 import { DotField } from "./dot-field";
 import { DotIcon } from "./dot-icon";
+import { MotionButton } from "./motion-button";
 import { RollText } from "./roll-text";
 import { RotatingWord } from "./rotating-word";
 
@@ -79,14 +80,7 @@ export function Hero() {
         </div>
       </div>
 
-      <button
-        type="button"
-        onClick={toggleMotion}
-        aria-label={paused ? "Play background motion" : "Pause background motion"}
-        className="absolute right-3 bottom-3 grid size-11 place-items-center rounded-full border border-line bg-control text-ink transition-colors hover:bg-line motion-reduce:hidden"
-      >
-        <DotIcon glyph={paused ? "play" : "pause"} className="size-3" />
-      </button>
+      <MotionButton />
     </section>
   );
 }

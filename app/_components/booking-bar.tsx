@@ -27,6 +27,10 @@ function pickLight() {
   return Math.random() < 0.3 ? 0.35 + Math.random() * 0.65 : DIM;
 }
 
+function screenRatio() {
+  return Math.min(window.devicePixelRatio || 1, 3);
+}
+
 /** Squares run outwards from both sides of the text and fade to nothing at the ends. */
 function buildSquares(width: number, textLeft: number, textRight: number): Square[] {
   const gap = width < 640 ? 24 : 50;
@@ -41,7 +45,7 @@ function buildSquares(width: number, textLeft: number, textRight: number): Squar
     .map((square) => ({ ...square, light: pickLight(), next: Math.random() * 6 }));
 }
 
-/** The slim line above the menu: what we are booking now, between two rows of blinking squares. */
+/** The slim line above the menu: a short invitation, between two rows of blinking squares. */
 export function BookingBar() {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const textRef = useRef<HTMLSpanElement>(null);
@@ -86,6 +90,8 @@ export function BookingBar() {
     };
 
     const tick = (now: number) => {
+      // The window may have moved to a sharper or softer screen.
+      if (screenRatio() !== ratio) return resize();
       frame = requestAnimationFrame(tick);
       const step = Math.min((now - last) / 1000, 0.1);
       last = now;
@@ -111,7 +117,7 @@ export function BookingBar() {
     const resize = () => {
       const box = canvas.getBoundingClientRect();
       const label = text.getBoundingClientRect();
-      ratio = Math.min(window.devicePixelRatio || 1, 3);
+      ratio = screenRatio();
       canvas.width = Math.round(box.width * ratio);
       canvas.height = Math.round(box.height * ratio);
       squares = buildSquares(box.width, label.left - box.left, label.right - box.left);
@@ -131,6 +137,8 @@ export function BookingBar() {
     });
     visibility.observe(canvas);
     reduced.addEventListener("change", start);
+    // Zooming can change the sharpness without changing the bar's size.
+    window.addEventListener("resize", resize);
     refresh.current = start;
 
     return () => {
@@ -139,6 +147,7 @@ export function BookingBar() {
       observer.disconnect();
       visibility.disconnect();
       reduced.removeEventListener("change", start);
+      window.removeEventListener("resize", resize);
     };
   }, []);
 
@@ -149,7 +158,7 @@ export function BookingBar() {
 
   return (
     <div className="h-(--bar-height) border-b border-control bg-page px-4 sm:px-5">
-      <div className="relative mx-auto flex h-full max-w-[1200px] items-center justify-center">
+      <div className="relative mx-auto flex h-full max-w-frame items-center justify-center">
         <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
         <ActionLink
           href={BOOKING_URL}

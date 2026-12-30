@@ -9,6 +9,9 @@
   --color-ink: #fafafa;
   --color-ink-dim: #d9d9d9;
   --color-muted: #999999;
+
+  /* The widest the framed page gets; below this it fills the window up to a slim margin. */
+  --container-frame: 1600px;
 }
 
 @theme inline {
@@ -21,8 +24,8 @@
   --bar-height: 26px;
   --nav-height: 65px;
   --header-height: calc(var(--bar-height) + var(--nav-height));
-  /* Keeps anchor targets clear of the menu; the booking bar has left by then. */
-  scroll-padding-top: calc(var(--nav-height) - 1px);
+  /* Keeps anchor targets and focused controls clear of the sticky header. */
+  scroll-padding-top: calc(var(--header-height) - 1px);
 }
 
 @media (width >= 48rem) {

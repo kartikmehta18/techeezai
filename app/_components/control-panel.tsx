@@ -72,10 +72,11 @@ export function ControlPanel() {
 
   return (
     <section
+      // The booking bar has left by the time a link scrolls down to here.
       id="control-panel"
       aria-labelledby="control-panel-title"
       tabIndex={-1}
-      className="relative border-t border-line bg-panel font-medium outline-none"
+      className="relative scroll-mt-[calc(-1*var(--bar-height))] border-t border-line bg-panel font-medium outline-none"
     >
       <CornerMark className="-top-[9px] -left-[9px]" />
       <CornerMark className="-top-[9px] -right-[9px]" />

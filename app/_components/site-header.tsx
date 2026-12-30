@@ -21,7 +21,7 @@ export function SiteHeader() {
 
       {/* The three columns line up with the Control Panel below. */}
       <div className="px-4 sm:px-5">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between border-x border-line md:grid md:h-[72px] md:grid-cols-[1fr_auto_1fr] lg:grid-cols-[1fr_2fr_1fr]">
+        <div className="mx-auto flex h-16 max-w-frame items-center justify-between border-x border-line md:grid md:h-[72px] md:grid-cols-[1fr_auto_1fr] lg:grid-cols-[1fr_2fr_1fr]">
           <Link href="/" aria-label="Techeez home" className="ml-4 flex h-11 items-center justify-self-start md:ml-5">
             <Logo />
           </Link>

@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { ReactNode } from "react";
 import { RollText } from "./roll-text";
 
@@ -9,9 +10,9 @@ type Props = { href?: string; className?: string; children: ReactNode };
 export function ActionLink({ href, className, children }: Props) {
   if (href) {
     return (
-      <a href={href} className={className}>
+      <Link href={href} className={className}>
         {children}
-      </a>
+      </Link>
     );
   }
   return (
@@ -21,7 +22,7 @@ export function ActionLink({ href, className, children }: Props) {
   );
 }
 
-/** Rendered once per page; every ActionLink without an href opens it. */
+/** Rendered once, in the layout; every ActionLink without an href opens it. */
 export function NotOpenNote() {
   return (
     <dialog

@@ -1,6 +1,6 @@
 import { useSyncExternalStore } from "react";
 
-// One switch for all background motion: the hero's pause button also stills the booking bar.
+// One switch for all background motion: a page's pause button also stills the booking bar.
 let paused = false;
 const listeners = new Set<() => void>();
 

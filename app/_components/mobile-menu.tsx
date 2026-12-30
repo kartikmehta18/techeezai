@@ -1,5 +1,6 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
 import { BOOKING_URL, NAV_ITEMS } from "../_lib/site";
 import { ActionLink } from "./action-link";
@@ -11,11 +12,13 @@ const MENU_ID = "site-menu";
 export function MobileMenu() {
   const menu = useRef<HTMLElement>(null);
 
-  // Next.js keeps visited pages mounted, so close the menu when this one is hidden.
+  const pathname = usePathname();
+
+  // The header stays on screen between pages, so close the menu when the page changes.
   useLayoutEffect(() => {
     const element = menu.current;
     return () => element?.hidePopover();
-  }, []);
+  }, [pathname]);
 
   return (
     <div className="group md:hidden">

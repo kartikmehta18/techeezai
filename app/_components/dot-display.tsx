@@ -124,13 +124,44 @@ const PICTURES = {
 
 const LIGHT: Record<string, number> = { x: 1, o: 0.45, ".": 0.09 };
 
-type Props = { picture: keyof typeof PICTURES; scanning?: boolean; className?: string };
+// Digits are 5 dots wide and 7 tall, so two of them fit side by side in a picture.
+const DIGITS = [
+  ["xxxxx", "x...x", "x...x", "x...x", "x...x", "x...x", "xxxxx"],
+  ["..x..", ".xx..", "..x..", "..x..", "..x..", "..x..", ".xxx."],
+  ["xxxxx", "....x", "....x", "xxxxx", "x....", "x....", "xxxxx"],
+  ["xxxxx", "....x", "....x", ".xxxx", "....x", "....x", "xxxxx"],
+  ["x...x", "x...x", "x...x", "xxxxx", "....x", "....x", "....x"],
+  ["xxxxx", "x....", "x....", "xxxxx", "....x", "....x", "xxxxx"],
+  ["xxxxx", "x....", "x....", "xxxxx", "x...x", "x...x", "xxxxx"],
+  ["xxxxx", "....x", "....x", "...x.", "..x..", "..x..", "..x.."],
+  ["xxxxx", "x...x", "x...x", "xxxxx", "x...x", "x...x", "xxxxx"],
+  ["xxxxx", "x...x", "x...x", "xxxxx", "....x", "....x", "xxxxx"],
+];
 
-/** Changing `picture` flips the dots one by one; `scanning` moves a line of light down it. */
+/** A whole number from 0 to 99 as a picture. */
+function drawNumber(value: number) {
+  const blank = Array<string>(3).fill(".............");
+  const [tens, ones] = [DIGITS[Math.floor(value / 10)], DIGITS[value % 10]];
+  return [...blank, ...tens.map((row, y) => `.${row}.${ones[y]}.`), ...blank];
+}
+
+type Props = {
+  picture: keyof typeof PICTURES | number;
+  scanning?: boolean;
+  className?: string;
+};
+
+/**
+ * Changing `picture` flips the dots one by one; `scanning` moves a line of light down it.
+ * A number from 0 to 99 is drawn as digits, which change at once so they can count.
+ */
 export function DotDisplay({ picture, scanning = false, className = "" }: Props) {
+  const counting = typeof picture === "number";
+  const rows = counting ? drawNumber(picture) : PICTURES[picture];
+
   return (
     <svg viewBox="0 0 101 101" className={`shrink-0 ${className}`} fill="currentColor" aria-hidden>
-      {PICTURES[picture].map((row, y) => (
+      {rows.map((row, y) => (
         <g key={y}>
           {[...row].map((cell, x) => (
             <rect
@@ -141,7 +172,11 @@ export function DotDisplay({ picture, scanning = false, className = "" }: Props)
               height="5"
               rx="1"
               className="transition-opacity duration-300 motion-reduce:transition-none"
-              style={{ opacity: LIGHT[cell], transitionDelay: `${(x + y) * 14}ms` }}
+              style={{
+                opacity: LIGHT[cell],
+                transitionDelay: counting ? undefined : `${(x + y) * 14}ms`,
+                transitionDuration: counting ? "80ms" : undefined,
+              }}
             />
           ))}
         </g>
