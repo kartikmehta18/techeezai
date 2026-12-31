@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { hash } from "../_lib/hash";
 
 const CELL = 8;
 const DOT = 3;
@@ -16,12 +17,6 @@ const SHADES = Array.from(
 );
 
 type Dot = { x: number; y: number; seed: number; rate: number; mask: number; dist: number };
-
-// Stable pseudo-random value per cell, so resizing never reshuffles the field.
-function hash(x: number, y: number) {
-  const n = Math.sin(x * 127.1 + y * 311.7) * 43758.5453;
-  return n - Math.floor(n);
-}
 
 function smoothstep(from: number, to: number, value: number) {
   const t = Math.min(1, Math.max(0, (value - from) / (to - from)));

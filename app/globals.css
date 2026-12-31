@@ -227,6 +227,86 @@ a:is(:hover, :focus-visible) .ticker-track {
   }
 }
 
+/* The stack of things we build: one layer is lit, the others wait in the dark. */
+.build-layer {
+  filter: brightness(0.25);
+  transition:
+    filter 0.5s,
+    translate 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.build-layer[data-active="true"] {
+  filter: none;
+}
+
+/* A pool of light behind the lit layer. */
+.build-halo {
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.085), transparent);
+  transition: top 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* The line over the chosen row; once it is full, the next row takes over. */
+.build-timer {
+  transform-origin: left;
+  animation: build-timer 7s linear both;
+}
+
+@keyframes build-timer {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+:is(ul:hover, ul:has(:focus-visible), [data-paused="true"]) > li > .build-timer {
+  animation-play-state: paused;
+}
+
+.build-tag {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+[data-active="true"] .build-tag {
+  opacity: 1;
+  transition-delay: 0.35s;
+}
+
+/* A visitor moves to the button and presses it. */
+.build-cursor {
+  transform: translate(48px, 68px);
+  animation: build-cursor 4s ease-in-out infinite;
+}
+
+@keyframes build-cursor {
+  0%,
+  100% {
+    transform: translate(92px, 46px);
+  }
+  30%,
+  80% {
+    transform: translate(48px, 68px);
+  }
+}
+
+.build-button {
+  animation: build-button 4s infinite;
+}
+
+@keyframes build-button {
+  32%,
+  42% {
+    fill: var(--color-muted);
+  }
+  31%,
+  43% {
+    fill: currentColor;
+  }
+}
+
+:is([data-active="false"], [data-paused="true"]) :is(.build-cursor, .build-button) {
+  animation-play-state: paused;
+}
+
 /* Words arrive soft and slightly low, then settle into focus. */
 .reveal {
   display: inline-block;
@@ -247,6 +327,17 @@ a:is(:hover, :focus-visible) .ticker-track {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .build-layer,
+  .build-halo {
+    transition: none;
+  }
+
+  .build-timer,
+  .build-cursor,
+  .build-button {
+    animation: none;
+  }
+
   .reveal,
   .reveal-block {
     animation: none;
