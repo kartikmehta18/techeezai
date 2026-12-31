@@ -1,9 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef } from "react";
 import { useMotionPaused } from "../_lib/motion";
 import { BOOKING_NOTICE, BOOKING_URL } from "../_lib/site";
-import { ActionLink } from "./action-link";
 
 // A 9px square with an open middle and a notch in each side.
 const SQUARE = [
@@ -160,7 +160,7 @@ export function BookingBar() {
     <div className="h-(--bar-height) border-b border-control bg-page px-4 sm:px-5">
       <div className="relative mx-auto flex h-full max-w-frame items-center justify-center">
         <canvas ref={canvasRef} aria-hidden className="pointer-events-none absolute inset-0 size-full" />
-        <ActionLink
+        <Link
           href={BOOKING_URL}
           className="relative flex h-full items-center px-2 text-xs font-medium tracking-[-0.025em] whitespace-nowrap text-white focus-visible:-outline-offset-2"
         >
@@ -168,7 +168,7 @@ export function BookingBar() {
             <span className="underline decoration-mark underline-offset-3">{BOOKING_NOTICE.link}</span>{" "}
             {BOOKING_NOTICE.rest}
           </span>
-        </ActionLink>
+        </Link>
       </div>
     </div>
   );

@@ -1,14 +1,16 @@
 "use client";
 
 import Link from "next/link";
-import { type ComponentProps, useState } from "react";
+import { useState } from "react";
+import type { ReliefName } from "../_lib/relief";
 import { BOOKING_URL } from "../_lib/site";
 import { CornerMark } from "./corner-mark";
-import { DotDisplay } from "./dot-display";
 import { DotIcon } from "./dot-icon";
+import { MotionButton } from "./motion-button";
+import { PixelRelief } from "./pixel-relief";
 
 type Question = {
-  picture: ComponentProps<typeof DotDisplay>["picture"];
+  picture: ReliefName;
   question: string;
   /** The answer in a few words, then the rest of it. */
   short: string;
@@ -61,34 +63,34 @@ const QUESTIONS: Question[] = [
   },
 ];
 
-/** Common questions. Opening one turns the dot board to a matching picture. */
+/** Common questions. Opening one turns the pixel wall to a matching picture. */
 export function Questions() {
   const [open, setOpen] = useState<number | null>(0);
 
   return (
     <section
+      id="faq"
       aria-labelledby="questions-title"
-      className="relative border-t border-line font-medium tracking-[-0.02em] lg:grid lg:grid-cols-2"
+      tabIndex={-1}
+      className="relative scroll-mt-[calc(-1*var(--bar-height))] outline-none border-t border-line font-medium tracking-[-0.02em] lg:grid lg:grid-cols-2"
     >
       <CornerMark className="-top-[9px] -left-[9px]" />
       <CornerMark className="-top-[9px] -right-[9px]" />
 
-      <div className="flex flex-col px-5 pt-12 pb-8 lg:px-6 lg:pt-16 lg:pb-10">
-        <p className="text-[15px] text-muted">Questions</p>
+      <div className="flex flex-col">
+        <p className="px-5 pt-12 text-[15px] text-muted lg:px-6 lg:pt-16">FAQ</p>
         <h2
           id="questions-title"
-          className="mt-4 text-[clamp(1.875rem,1.2rem+3vw,3.75rem)] leading-[1.1] tracking-[-0.055em]"
+          className="mt-4 px-5 pb-9 text-[clamp(1.875rem,1.2rem+3vw,3.75rem)] leading-[1.1] tracking-[-0.055em] lg:px-6 lg:pb-11"
         >
           <span className="block">Good questions.</span>{" "}
           <span className="block text-muted">Short answers.</span>
         </h2>
-        <div className="question-board my-auto grid place-items-center py-10 max-lg:hidden">
-          <DotDisplay
-            picture={open === null ? "question" : QUESTIONS[open].picture}
-            className="size-[300px] xl:size-[340px]"
-          />
+        <div className="relative min-h-[270px] grow overflow-clip border-y border-line bg-panel lg:min-h-[420px]">
+          <PixelRelief picture={open === null ? "question" : QUESTIONS[open].picture} />
+          <MotionButton />
         </div>
-        <p className="mt-5 text-[17px] tracking-[-0.03em] text-muted lg:mt-0">
+        <p className="px-5 py-6 text-[17px] tracking-[-0.03em] text-muted lg:px-6">
           Something else?{" "}
           <Link
             href={BOOKING_URL}
@@ -100,7 +102,7 @@ export function Questions() {
       </div>
 
       <div className="border-line max-lg:border-t lg:border-l">
-        {QUESTIONS.map(({ picture, question, short, more }, index) => (
+        {QUESTIONS.map(({ question, short, more }, index) => (
           // The shared name lets the browser keep only one of them open.
           <details
             key={question}
@@ -120,12 +122,9 @@ export function Questions() {
                 <DotIcon glyph="plus" className="size-3.5" />
               </span>
             </summary>
-            <div className="flex items-start gap-5 px-5 pb-7 lg:px-8 lg:pb-8">
-              <DotDisplay picture={picture} className="mt-1 size-14 lg:hidden" />
-              <p className="max-w-[27em] text-[17px] leading-relaxed tracking-[-0.03em] text-muted lg:text-lg lg:leading-relaxed">
-                <span className="text-ink">{short}</span> {more}
-              </p>
-            </div>
+            <p className="max-w-[30em] px-5 pb-7 text-[17px] leading-relaxed tracking-[-0.03em] text-muted lg:px-8 lg:pb-8 lg:text-lg lg:leading-relaxed">
+              <span className="text-ink">{short}</span> {more}
+            </p>
           </details>
         ))}
       </div>

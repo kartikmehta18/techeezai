@@ -1,9 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useMotionPaused, useReducedMotion } from "../_lib/motion";
 import { BOOKING_URL, VISUALEEZ_URL } from "../_lib/site";
-import { ActionLink } from "./action-link";
 import { CornerMark } from "./corner-mark";
 import { DotIcon } from "./dot-icon";
 import { PixelLight } from "./pixel-light";
@@ -196,12 +196,12 @@ export function Proof() {
         <p className="text-[17px] tracking-[-0.03em] text-muted">
           <span className="text-ink">Planned, built and run by us.</span> We can do the same for you.
         </p>
-        <ActionLink
+        <Link
           href={BOOKING_URL}
           className="flex h-[52px] shrink-0 items-center justify-center rounded-full border border-mark bg-control px-6 tracking-[-0.03em] transition-colors hover:bg-line"
         >
           <RollText>Build mine</RollText>
-        </ActionLink>
+        </Link>
       </div>
     </section>
   );

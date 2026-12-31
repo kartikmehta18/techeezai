@@ -1,9 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useLayoutEffect, useRef } from "react";
 import { BOOKING_URL, NAV_ITEMS } from "../_lib/site";
-import { ActionLink } from "./action-link";
 import { DotIcon } from "./dot-icon";
 import { RollText } from "./roll-text";
 
@@ -21,7 +21,7 @@ export function MobileMenu() {
   }, [pathname]);
 
   return (
-    <div className="group md:hidden">
+    <div className="group lg:hidden">
       <button
         type="button"
         popoverTarget={MENU_ID}
@@ -45,22 +45,22 @@ export function MobileMenu() {
         <ul>
           {NAV_ITEMS.map((item) => (
             <li key={item.label} className="border-b border-line">
-              <ActionLink
+              <Link
                 href={item.href}
                 className="flex h-14 w-full items-center px-5 text-lg font-medium tracking-[-0.03em] focus-visible:-outline-offset-4"
               >
                 {item.label}
-              </ActionLink>
+              </Link>
             </li>
           ))}
         </ul>
         <div className="p-4">
-          <ActionLink
+          <Link
             href={BOOKING_URL}
             className="flex h-[52px] w-full items-center justify-center rounded-full bg-ink font-medium tracking-[-0.03em] text-page"
           >
             <RollText>Book a free process review</RollText>
-          </ActionLink>
+          </Link>
         </div>
       </nav>
     </div>

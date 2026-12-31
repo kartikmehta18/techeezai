@@ -1,8 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { useMotionPaused, useReducedMotion } from "../_lib/motion";
 import { BOOKING_URL } from "../_lib/site";
-import { ActionLink } from "./action-link";
 import { CornerMark } from "./corner-mark";
 import { DotIcon } from "./dot-icon";
 import { MotionButton } from "./motion-button";
@@ -58,8 +58,10 @@ export function WhyTecheez() {
 
   return (
     <section
+      id="why-techeez"
       aria-labelledby="why-techeez-title"
-      className="relative border-t border-line font-medium tracking-[-0.02em]"
+      tabIndex={-1}
+      className="relative scroll-mt-[calc(-1*var(--bar-height))] outline-none border-t border-line font-medium tracking-[-0.02em]"
     >
       <CornerMark className="-top-[9px] -left-[9px]" />
       <CornerMark className="-top-[9px] -right-[9px]" />
@@ -128,12 +130,12 @@ export function WhyTecheez() {
         <p className="text-[17px] tracking-[-0.03em] text-muted">
           <span className="text-ink">Have a seventh question?</span> Ask us on a free call.
         </p>
-        <ActionLink
+        <Link
           href={BOOKING_URL}
           className="flex h-[52px] shrink-0 items-center justify-center rounded-full bg-ink px-6 tracking-[-0.03em] text-page transition-colors hover:bg-ink-dim"
         >
           <RollText>Book a free process review</RollText>
-        </ActionLink>
+        </Link>
       </div>
     </section>
   );
