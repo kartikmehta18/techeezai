@@ -23,3 +23,20 @@ export function useMotionPaused() {
     () => false,
   );
 }
+
+const REDUCED = "(prefers-reduced-motion: reduce)";
+
+function subscribeToReduced(listener: () => void) {
+  const query = window.matchMedia(REDUCED);
+  query.addEventListener("change", listener);
+  return () => query.removeEventListener("change", listener);
+}
+
+/** Whether the visitor's device asks for less movement. */
+export function useReducedMotion() {
+  return useSyncExternalStore(
+    subscribeToReduced,
+    () => window.matchMedia(REDUCED).matches,
+    () => false,
+  );
+}
