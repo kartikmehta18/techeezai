@@ -2,10 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import { hash } from "../_lib/hash";
-
-// The distance between pixels; `.pixel-wall` in globals.css cuts the gaps to the same size.
-const STEP = 9;
-const FRAME_MS = 1000 / 20;
+import { startPixelWall } from "../_lib/pixel-wall";
 
 // Our "T". Each dot of it is a block of 3 x 3 pixels, with one dark pixel between blocks.
 const LETTER = ["xxxxx", "..x..", "..x..", "..x..", "..x.."];
@@ -20,15 +17,10 @@ export function PixelSign({ running }: { running: boolean }) {
   const seconds = useRef(1.4);
 
   useEffect(() => {
-    const canvas = ref.current;
-    const wall = canvas?.parentElement;
-    const ctx = canvas?.getContext("2d");
-    if (!canvas || !wall || !ctx) return;
+    if (!ref.current) return;
 
-    let picture = ctx.createImageData(1, 1);
-
-    const draw = () => {
-      const { width, height } = canvas;
+    const draw = ({ width, height, data }: ImageData, passed: number) => {
+      seconds.current += passed;
       const time = seconds.current;
       const left = Math.round((width - LETTER_SIZE) / 2);
       const top = Math.round((height - LETTER_SIZE) / 2);
@@ -51,48 +43,12 @@ export function PixelSign({ running }: { running: boolean }) {
             light = Math.min(1, 0.07 + twinkle * Math.exp(-far / 30) + glow + wave * 0.8);
           }
           const at = (y * width + x) * 4;
-          const tone = light * 250;
-          picture.data[at] = tone;
-          picture.data[at + 1] = tone;
-          picture.data[at + 2] = tone;
-          picture.data[at + 3] = 255;
+          data[at] = data[at + 1] = data[at + 2] = light * 250;
         }
       }
-      ctx.putImageData(picture, 0, 0);
     };
 
-    // The canvas has one dot per pixel of the wall and is enlarged by CSS, which keeps it cheap.
-    const resize = new ResizeObserver(() => {
-      canvas.width = Math.max(1, Math.ceil(wall.clientWidth / STEP));
-      canvas.height = Math.max(1, Math.ceil(wall.clientHeight / STEP));
-      canvas.style.width = `${canvas.width * STEP}px`;
-      canvas.style.height = `${canvas.height * STEP}px`;
-      picture = ctx.createImageData(canvas.width, canvas.height);
-      draw();
-    });
-    resize.observe(wall);
-    if (!running) return () => resize.disconnect();
-
-    let frame = 0;
-    let last = performance.now();
-    const tick = (now: number) => {
-      frame = requestAnimationFrame(tick);
-      if (now - last < FRAME_MS - 2) return;
-      seconds.current += Math.min((now - last) / 1000, 0.1);
-      last = now;
-      draw();
-    };
-    const visibility = new IntersectionObserver(([entry]) => {
-      cancelAnimationFrame(frame);
-      if (entry.isIntersecting) frame = requestAnimationFrame(tick);
-    });
-    visibility.observe(wall);
-
-    return () => {
-      cancelAnimationFrame(frame);
-      resize.disconnect();
-      visibility.disconnect();
-    };
+    return startPixelWall(ref.current, { running, draw });
   }, [running]);
 
   return <canvas ref={ref} aria-hidden className="pixel-wall absolute top-0 left-0 max-w-none" />;

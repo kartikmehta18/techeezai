@@ -389,11 +389,32 @@ button:hover > .place {
 
 /* Every dot of the canvas becomes a 5px square, with 4px of black between squares. */
 .pixel-wall {
+  --step: 9px;
+  --edge: 2px;
+  --cut: transparent var(--edge), #000 var(--edge) calc(var(--step) - var(--edge)), transparent 0;
   image-rendering: pixelated;
   mask:
-    linear-gradient(90deg, transparent 2px, #000 2px 7px, transparent 7px) 0 0 / 9px 100%,
-    linear-gradient(transparent 2px, #000 2px 7px, transparent 7px) 0 0 / 100% 9px;
+    linear-gradient(90deg, var(--cut)) 0 0 / var(--step) 100%,
+    linear-gradient(var(--cut)) 0 0 / 100% var(--step);
   mask-composite: intersect;
+}
+
+.pixel-wall-fine {
+  --step: 6px;
+  --edge: 1px;
+}
+
+/* A word needs more pixels than a phone has room for at the usual size. */
+@media (width < 48rem) {
+  .pixel-wall-word {
+    --step: 4px;
+    --edge: 0.5px;
+  }
+}
+
+/* Dims the pixels behind the closing line of the home page. */
+.final-shade {
+  background: radial-gradient(60% 46% at 50% 30%, rgb(0 0 0 / 0.85) 40%, transparent);
 }
 
 /* An answer unfolds to its own height. Browsers that cannot do this open it at once. */
@@ -414,11 +435,6 @@ button:hover > .place {
 .question[open]::details-content {
   height: auto;
   opacity: 1;
-}
-
-/* Soft light behind the dot board. */
-.question-board {
-  background: radial-gradient(closest-side, rgb(255 255 255 / 0.09), transparent);
 }
 
 /* Words arrive soft and slightly low, then settle into focus. */

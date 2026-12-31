@@ -1,9 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { type UIEvent, useState } from "react";
 import { useMotionPaused } from "../_lib/motion";
 import { BOOKING_URL } from "../_lib/site";
-import { ActionLink } from "./action-link";
 import { CornerMark } from "./corner-mark";
 import { DotIcon } from "./dot-icon";
 import { MotionButton } from "./motion-button";
@@ -74,8 +74,10 @@ export function WhoItIsFor() {
 
   return (
     <section
+      id="who-it-is-for"
       aria-labelledby="who-it-is-for-title"
-      className="relative border-t border-line font-medium tracking-[-0.02em]"
+      tabIndex={-1}
+      className="relative scroll-mt-[calc(-1*var(--bar-height))] outline-none border-t border-line font-medium tracking-[-0.02em]"
     >
       <CornerMark className="-top-[9px] -left-[9px]" />
       <CornerMark className="-top-[9px] -right-[9px]" />
@@ -149,12 +151,12 @@ export function WhoItIsFor() {
               {build}
             </p>
           </div>
-          <ActionLink
+          <Link
             href={BOOKING_URL}
             className="flex h-[52px] shrink-0 items-center justify-center rounded-full border border-mark bg-control px-6 tracking-[-0.03em] transition-colors hover:bg-line xl:self-end"
           >
             <RollText>Start with this</RollText>
-          </ActionLink>
+          </Link>
         </div>
       </div>
 

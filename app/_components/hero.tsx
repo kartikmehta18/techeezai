@@ -1,9 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useMotionPaused } from "../_lib/motion";
 import { BOOKING_URL } from "../_lib/site";
-import { ActionLink } from "./action-link";
 import { Announcement } from "./announcement";
 import { DotField } from "./dot-field";
 import { DotIcon } from "./dot-icon";
@@ -24,7 +24,7 @@ export function Hero() {
   const paused = useMotionPaused();
 
   return (
-    <section className="relative flex min-h-[calc(100svh-var(--header-height))] flex-col items-center justify-center px-4 py-10 text-center">
+    <section id="home" tabIndex={-1} className="relative flex scroll-mt-(--header-height) outline-none min-h-[calc(100svh-var(--header-height))] flex-col items-center justify-center px-4 py-10 text-center">
       <DotField paused={paused} />
 
       <div data-dots-clear className="relative flex w-full max-w-fit flex-col items-center">
@@ -64,12 +64,12 @@ export function Hero() {
           className="reveal-block mt-9 flex flex-col gap-3 font-medium tracking-[-0.03em] max-sm:w-full sm:flex-row"
           style={delay(0.8)}
         >
-          <ActionLink
+          <Link
             href={BOOKING_URL}
             className="flex h-[52px] items-center justify-center rounded-full bg-ink px-6 text-page transition-colors hover:bg-ink-dim"
           >
             <RollText>Book a free process review</RollText>
-          </ActionLink>
+          </Link>
           <a
             href="#control-panel"
             className="flex h-[52px] items-center justify-center gap-3 rounded-full border border-line bg-control px-6 transition-colors hover:bg-line"

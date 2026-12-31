@@ -1,12 +1,11 @@
-type NavItem = { label: string; href?: string };
-
-// An item without an href opens the "Not open yet" note instead of a 404.
-// Add its href here once the section or page exists.
-export const NAV_ITEMS: NavItem[] = [
-  { label: "Services" },
+// The top menu, the phone menu and the footer. Each name matches the label on its section.
+export const NAV_ITEMS = [
+  { label: "Home", href: "/#home" },
   { label: "Control Panel", href: "/#control-panel" },
-  { label: "SaaS" },
-  { label: "How it works" },
+  { label: "What we build", href: "/#what-we-build" },
+  { label: "Who it is for", href: "/#who-it-is-for" },
+  { label: "Why Techeez", href: "/#why-techeez" },
+  { label: "FAQ", href: "/#faq" },
 ];
 
 // The slim bar at the very top.

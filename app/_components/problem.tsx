@@ -1,8 +1,8 @@
 "use client";
 
+import Link from "next/link";
 import { type ComponentProps, useState } from "react";
 import { BOOKING_URL } from "../_lib/site";
-import { ActionLink } from "./action-link";
 import { CornerMark } from "./corner-mark";
 import { DotDisplay } from "./dot-display";
 import { RollText } from "./roll-text";
@@ -146,12 +146,12 @@ export function Problem() {
           <span className="text-[2rem] leading-tight tracking-[-0.05em]">{total}</span>{" "}
           <span className="text-[17px] text-muted">{summary}</span>
         </p>
-        <ActionLink
+        <Link
           href={BOOKING_URL}
           className="flex h-[52px] shrink-0 items-center justify-center rounded-full border border-mark bg-control px-6 tracking-[-0.03em] transition-colors hover:bg-line"
         >
           <RollText>Show us your slow job</RollText>
-        </ActionLink>
+        </Link>
       </div>
     </section>
   );

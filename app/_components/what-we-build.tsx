@@ -20,8 +20,10 @@ export function WhatWeBuild() {
 
   return (
     <section
+      id="what-we-build"
       aria-labelledby="what-we-build-title"
-      className="relative grid border-t border-line font-medium tracking-[-0.02em] lg:grid-cols-2 lg:grid-rows-[auto_1fr]"
+      tabIndex={-1}
+      className="relative scroll-mt-[calc(-1*var(--bar-height))] outline-none grid border-t border-line font-medium tracking-[-0.02em] lg:grid-cols-2 lg:grid-rows-[auto_1fr]"
     >
       <CornerMark className="-top-[9px] -left-[9px]" />
       <CornerMark className="-top-[9px] -right-[9px]" />

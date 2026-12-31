@@ -1,6 +1,7 @@
 import { ControlPanel } from "./_components/control-panel";
+import { FinalCall } from "./_components/final-call";
 import { Hero } from "./_components/hero";
-import { InControl } from "./_components/in-control";
+// import { InControl } from "./_components/in-control";
 import { Problem } from "./_components/problem";
 import { Proof } from "./_components/proof";
 import { Questions } from "./_components/questions";
@@ -20,6 +21,7 @@ export default function Home() {
       <Proof />
       <WhyTecheez />
       <Questions />
+      <FinalCall />
     </>
   );
 }
