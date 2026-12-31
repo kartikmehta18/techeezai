@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { type CSSProperties, useEffect, useRef } from "react";
 import { hash } from "../_lib/hash";
 
 // The field is a grid lying on a tilted floor: i runs down to the right, j down to the left.
@@ -80,10 +80,15 @@ const traffic: Draw = (_, cell, seconds) => {
 
 const KINDS = { ripple, traffic };
 
-type Props = { kind: keyof typeof KINDS; running: boolean; className?: string };
+type Props = {
+  kind: keyof typeof KINDS;
+  running: boolean;
+  className?: string;
+  style?: CSSProperties;
+};
 
 /** A square of pixels seen from the corner. When it stops running it keeps its last picture. */
-export function PixelField({ kind, running, className = "" }: Props) {
+export function PixelField({ kind, running, className = "", style }: Props) {
   const ref = useRef<HTMLCanvasElement>(null);
   const seconds = useRef(0);
 
@@ -150,5 +155,5 @@ export function PixelField({ kind, running, className = "" }: Props) {
     };
   }, [kind, running]);
 
-  return <canvas ref={ref} aria-hidden className={className} />;
+  return <canvas ref={ref} aria-hidden className={className} style={style} />;
 }

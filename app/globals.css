@@ -307,6 +307,120 @@ a:is(:hover, :focus-visible) .ticker-track {
   animation-play-state: paused;
 }
 
+/* A street at night: the chosen place has its lights on, the others are asleep. */
+.place {
+  filter: brightness(1);
+  transition: filter 0.5s;
+}
+
+button:hover > .place {
+  filter: brightness(1.5);
+}
+
+.place[data-active="true"] {
+  filter: brightness(1.25);
+}
+
+/* The ground keeps its pixels, but quietly. */
+.place > canvas {
+  opacity: 0.35;
+  transition: opacity 0.5s;
+}
+
+.place[data-active="true"] > canvas {
+  opacity: 1;
+}
+
+.place-dark,
+.place-light {
+  fill: var(--color-line);
+}
+
+.place-light {
+  transition: fill 0.25s;
+}
+
+.place[data-active="true"] .place-light {
+  fill: var(--color-ink);
+  transition-delay: var(--delay, 0.1s);
+}
+
+.place-halo,
+.place-pool {
+  opacity: 0;
+  transition: opacity 0.6s;
+}
+
+.place-halo {
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.15), transparent);
+}
+
+.place[data-active="true"] :is(.place-halo, .place-pool) {
+  opacity: 1;
+}
+
+.place-beacon {
+  opacity: 0;
+}
+
+.place[data-active="true"] .place-beacon {
+  animation: place-beacon 2.4s ease-in-out infinite;
+}
+
+.place[data-paused="true"] .place-beacon {
+  animation-play-state: paused;
+}
+
+@keyframes place-beacon {
+  50% {
+    opacity: 1;
+  }
+}
+
+/* The recording gains its colour once it is on screen. */
+.proof-screen {
+  filter: grayscale(1) brightness(0.6);
+  transition: filter 1.2s;
+}
+
+.proof-screen[data-lit="true"] {
+  filter: none;
+}
+
+/* Every dot of the canvas becomes a 5px square, with 4px of black between squares. */
+.pixel-wall {
+  image-rendering: pixelated;
+  mask:
+    linear-gradient(90deg, transparent 2px, #000 2px 7px, transparent 7px) 0 0 / 9px 100%,
+    linear-gradient(transparent 2px, #000 2px 7px, transparent 7px) 0 0 / 100% 9px;
+  mask-composite: intersect;
+}
+
+/* An answer unfolds to its own height. Browsers that cannot do this open it at once. */
+.question {
+  interpolate-size: allow-keywords;
+}
+
+.question::details-content {
+  height: 0;
+  overflow: clip;
+  opacity: 0;
+  transition:
+    height 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s,
+    content-visibility 0.4s allow-discrete;
+}
+
+.question[open]::details-content {
+  height: auto;
+  opacity: 1;
+}
+
+/* Soft light behind the dot board. */
+.question-board {
+  background: radial-gradient(closest-side, rgb(255 255 255 / 0.09), transparent);
+}
+
 /* Words arrive soft and slightly low, then settle into focus. */
 .reveal {
   display: inline-block;
@@ -328,7 +442,21 @@ a:is(:hover, :focus-visible) .ticker-track {
 
 @media (prefers-reduced-motion: reduce) {
   .build-layer,
-  .build-halo {
+  .build-halo,
+  .place,
+  .place > canvas,
+  .proof-screen,
+  .place-light,
+  .place-halo,
+  .place-pool {
+    transition: none;
+  }
+
+  .place[data-active="true"] .place-beacon {
+    animation: none;
+  }
+
+  .question::details-content {
     transition: none;
   }
 
