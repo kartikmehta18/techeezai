@@ -10,7 +10,6 @@ export function Announcement({ paused }: { paused: boolean }) {
       href={VISUALEEZ_URL}
       target="_blank"
       rel="noopener"
-      aria-label={`New: ${TEXT} (opens in a new tab)`}
       className="group flex w-fit items-center gap-3 rounded-full border border-line bg-panel p-1 text-sm font-medium tracking-[-0.02em] transition-colors hover:border-mark"
     >
       <span className="flex h-9 items-center rounded-full bg-control px-4">New</span>
@@ -24,6 +23,7 @@ export function Announcement({ paused }: { paused: boolean }) {
           </span>
         </span>
       )}
+      <span className="sr-only">(opens in a new tab)</span>
       <span className="grid size-9 shrink-0 place-items-center rounded-full bg-control transition-colors group-hover:bg-ink group-hover:text-page">
         <DotIcon glyph="right" className="size-3" />
       </span>

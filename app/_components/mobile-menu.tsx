@@ -36,6 +36,7 @@ export function MobileMenu() {
         ref={menu}
         id={MENU_ID}
         popover="auto"
+        data-lenis-prevent
         aria-label="Main"
         onClick={(event) => {
           if ((event.target as Element).closest("a")) event.currentTarget.hidePopover();

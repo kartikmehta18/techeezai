@@ -3,6 +3,8 @@ import { Inter } from "next/font/google";
 import { CornerMark } from "./_components/corner-mark";
 import { SiteFooter } from "./_components/site-footer";
 import { SiteHeader } from "./_components/site-header";
+import { SmoothScroll } from "./_components/smooth-scroll";
+import "lenis/dist/lenis.css";
 import "./globals.css";
 
 const inter = Inter({
@@ -27,6 +29,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${inter.variable} antialiased`}>
       <body className="font-sans">
+        <SmoothScroll />
         <div className="flex min-h-svh flex-col overflow-x-clip">
           <SiteHeader />
 
